@@ -8,24 +8,36 @@
       "description": "Sidecar versions in the chart README",
       "managerFilePatterns": ["/^deploy/helm/rawfile-localpv/README\\.md$/"],
       "matchStrings": [
-        "`\"sig-storage/(?<depName>[a-z-]+)\"`[\\s\\S]*?\\.image\\.tag \\|[^\\n]*?`\"(?<currentValue>v[\\d.]+)\"`"
+        "`\"(?<depName>sig-storage/[a-z-]+)\"`[\\s\\S]*?\\.image\\.tag \\|[^\\n]*?`\"(?<currentValue>v[\\d.]+)\"`"
       ],
-      "datasourceTemplate": "docker",
-      "packageNameTemplate": "registry.k8s.io/sig-storage/{{{depName}}}"
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
     {
-      "description": "The chart sets the sidecar registry separately from the repository",
+      "description": "CSI sidecars are updated together. The chart sets their registry separately from the repository",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["sig-storage/**"],
-      "registryUrls": ["https://registry.k8s.io"]
-    },
-    {
-      "description": "CSI sidecars are updated together",
-      "matchPackageNames": ["registry.k8s.io/sig-storage/**", "sig-storage/**"],
+      "registryUrls": ["https://registry.k8s.io"],
       "groupName": "csi sidecars",
       "separateMajorMinor": false
+    },
+    {
+      "description": "Release notes for the CSI sidecars",
+      "matchPackageNames": ["sig-storage/csi-provisioner"],
+      "sourceUrl": "https://github.com/kubernetes-csi/external-provisioner"
+    },
+    {
+      "matchPackageNames": ["sig-storage/csi-resizer"],
+      "sourceUrl": "https://github.com/kubernetes-csi/external-resizer"
+    },
+    {
+      "matchPackageNames": ["sig-storage/csi-snapshotter", "sig-storage/snapshot-controller"],
+      "sourceUrl": "https://github.com/kubernetes-csi/external-snapshotter"
+    },
+    {
+      "matchPackageNames": ["sig-storage/csi-node-driver-registrar"],
+      "sourceUrl": "https://github.com/kubernetes-csi/node-driver-registrar"
     },
     {
       "description": "OpenEBS images are versioned by the release process",
