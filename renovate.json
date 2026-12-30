@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["helm-values", "custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Sidecar versions in the chart README",
+      "managerFilePatterns": ["/^deploy/helm/rawfile-localpv/README\\.md$/"],
+      "matchStrings": [
+        "`\"sig-storage/(?<depName>[a-z-]+)\"`[\\s\\S]*?\\.image\\.tag \\|[^\\n]*?`\"(?<currentValue>v[\\d.]+)\"`"
+      ],
+      "datasourceTemplate": "docker",
+      "packageNameTemplate": "registry.k8s.io/sig-storage/{{{depName}}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The chart sets the sidecar registry separately from the repository",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["sig-storage/**"],
+      "registryUrls": ["https://registry.k8s.io"]
+    },
+    {
+      "description": "CSI sidecars are updated together",
+      "matchPackageNames": ["registry.k8s.io/sig-storage/**", "sig-storage/**"],
+      "groupName": "csi sidecars",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "OpenEBS images are versioned by the release process",
+      "matchPackageNames": ["openebs/**", "docker.io/openebs/**"],
+      "enabled": false
+    }
+  ]
+}
